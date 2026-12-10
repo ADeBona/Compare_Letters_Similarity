@@ -9,7 +9,7 @@ description = "Compare handwritten letters with alignment and several shape meas
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Alessio De Bona" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.23",
     "scipy>=1.9",

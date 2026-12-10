@@ -24,7 +24,7 @@ This tool offers a systematic, computer-aided approach to quantifying handwritin
 
 ## Installation
 
-Python 3.9 or newer.
+Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/ADeBona/Comapre_Letters_Similarity.git
