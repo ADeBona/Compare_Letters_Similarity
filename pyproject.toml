@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "letter-similarity"
+version = "2.0.0"
+description = "Compare handwritten letters with alignment and several shape measures"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Alessio De Bona" }]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "opencv-python>=4.7",
+    "scikit-image>=0.20",
+    "matplotlib>=3.6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+letter-similarity = "letter_similarity.cli:main"
+
+[tool.setuptools]
+packages = ["letter_similarity"]
