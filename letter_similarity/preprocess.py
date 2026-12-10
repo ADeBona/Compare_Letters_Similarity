@@ -24,6 +24,20 @@ def load_gray(path):
     img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
     if img is None:
         raise FileNotFoundError("Could not read image %s" % path)
+    return _to_gray(img)
+
+
+def decode_gray(data):
+    """Grayscale image from the bytes of an image file (PNG, JPEG, ...)."""
+    img = cv2.imdecode(np.frombuffer(bytes(data), np.uint8), cv2.IMREAD_UNCHANGED)
+    if img is None:
+        raise ValueError("Could not decode the image.")
+    return _to_gray(img)
+
+
+def _to_gray(img):
+    if img.dtype != np.uint8:
+        img = cv2.normalize(img, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     if img.ndim == 3 and img.shape[2] == 4:
         # Transparent background: put the image on white.
         alpha = img[:, :, 3:4].astype(float) / 255

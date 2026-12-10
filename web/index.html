@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Letter Similarity</title>
+  <meta name="description" content="Compare handwritten letters in the browser and group them by hand. The images stay on your computer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-family='Georgia' font-size='28' fill='%231f6fb2'%3EA%3C/text%3E%3Ctext x='11' y='26' font-family='Georgia' font-size='28' fill='%23e0730f' opacity='.8'%3EA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <h1 class="title"><span class="glyph-a">A</span><span class="glyph-b">A</span> Letter Similarity</h1>
+      <nav class="tabs" role="tablist" aria-label="Mode">
+        <button role="tab" id="tab-pair" aria-selected="true" aria-controls="panel-pair">Two letters</button>
+        <button role="tab" id="tab-set" aria-selected="false" aria-controls="panel-set" tabindex="-1">A set of letters</button>
+      </nav>
+    </div>
+    <div class="wrap">
+      <p class="lede">Compare handwritten letters and see how alike they are, measured five ways. Everything runs in this page: your images are not uploaded anywhere.</p>
+      <p class="engine" id="engine" role="status"><span class="dot"></span><span id="engine-text">Preparing the analysis engine, about 40 MB the first time</span></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Two letters -->
+    <section id="panel-pair" role="tabpanel" aria-labelledby="tab-pair">
+      <div class="pair">
+        <div class="slot slot-a" data-slot="a">
+          <h2>First letter</h2>
+          <div class="drop" tabindex="0" role="button" aria-label="Choose an image">
+            <input type="file" accept="image/*" hidden>
+            <canvas class="preview" hidden></canvas>
+            <span class="drop-hint">Drop an image here or click to choose one</span>
+          </div>
+          <p class="slot-tools" hidden>
+            <span class="slot-name"></span>
+            <button class="link clear-roi" hidden>Use the whole image</button>
+            <button class="link replace">Choose another image</button>
+          </p>
+          <p class="tip" hidden>Drag on the image to select one letter.</p>
+        </div>
+        <div class="slot slot-b" data-slot="b">
+          <h2>Second letter</h2>
+          <div class="drop" tabindex="0" role="button" aria-label="Choose an image">
+            <input type="file" accept="image/*" hidden>
+            <canvas class="preview" hidden></canvas>
+            <span class="drop-hint">Drop an image here or click to choose one</span>
+          </div>
+          <p class="slot-tools" hidden>
+            <span class="slot-name"></span>
+            <button class="link clear-roi" hidden>Use the whole image</button>
+            <button class="link replace">Choose another image</button>
+          </p>
+          <p class="tip" hidden>Drag on the image to select one letter.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="run-pair" disabled>Compare letters</button>
+        <span class="examples">Or try two examples:
+          <button class="link" data-example="A_hand_1_1,A_hand_1_2">same hand</button>,
+          <button class="link" data-example="A_hand_1_1,A_hand_2_1">different hands</button>
+        </span>
+        <details class="settings">
+          <summary>Settings</summary>
+          <div class="weights" id="weights-pair"></div>
+          <label class="check"><input type="checkbox" id="align" checked> Align the second letter to the first (rotation up to 10°, scale, shift)</label>
+        </details>
+      </div>
+
+      <div class="result" id="result-pair" hidden aria-live="polite">
+        <div class="verdict">
+          <p class="score"><span id="score-pair">0</span><span class="pct">%</span></p>
+          <p class="score-label">similar</p>
+          <p class="score-note" id="note-pair"></p>
+        </div>
+        <ul class="measures" id="measures-pair"></ul>
+        <figure class="report">
+          <img id="figure-pair" alt="Comparison report: the two letters, their overlap after alignment and the scores">
+          <figcaption>Blue: only in the first letter. Orange: only in the second. Dark: both.
+            <span class="downloads"><a id="dl-pair-png" download>Report (PNG)</a> <a id="dl-pair-json" download>Scores (JSON)</a></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- A set of letters -->
+    <section id="panel-set" role="tabpanel" aria-labelledby="tab-set" hidden>
+      <label class="drop drop-wide" id="drop-set" tabindex="0">
+        <input type="file" accept="image/*" multiple hidden>
+        <span class="drop-hint">Drop several images, one letter each, or click to choose them. Use the same letter in all of them, for example every alpha from two manuscripts.</span>
+      </label>
+      <ul class="thumbs" id="thumbs"></ul>
+
+      <div class="actions">
+        <button class="primary" id="run-set" disabled>Compare all pairs</button>
+        <label class="inline">Groups to form <input type="number" id="groups" min="1" max="20" placeholder="auto"></label>
+        <span class="examples">Or <button class="link" id="example-set">load 12 example letters by three hands</button></span>
+        <button class="link" id="clear-set" hidden>Remove all</button>
+      </div>
+      <div class="progress" id="progress" hidden><div class="bar"></div><span class="progress-text"></span></div>
+
+      <div class="result" id="result-set" hidden aria-live="polite">
+        <div class="groups" id="groups-out"></div>
+        <figure class="report">
+          <img id="figure-set" alt="Similarity matrix of all pairs, sorted by hierarchical clustering">
+          <figcaption>Each cell is the similarity of two letters. The tree on the left joins the most similar letters first.
+            <span class="downloads"><a id="dl-set-png" download="matrix.png">Matrix (PNG)</a> <a id="dl-set-matrix" download="similarity.csv">Similarity matrix (CSV)</a> <a id="dl-set-pairs" download="pairs.csv">All pairs with the five measures (CSV)</a></span>
+          </figcaption>
+        </figure>
+        <h3>Most similar pairs</h3>
+        <table class="pairs" id="pairs-out"><thead><tr><th>First</th><th>Second</th><th>Similarity</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section class="about">
+      <h2>How the comparison works</h2>
+      <div class="about-cols">
+        <p>Each image is turned into black ink on white with Otsu's threshold. Specks and bands along the edges, such as page borders or rulings, are removed. The letter is centred and scaled to the same size. The second letter is then rotated by at most 10°, scaled and shifted to fit the first: a larger rotation would also remove the slant, which belongs to the hand.</p>
+        <dl class="defs" id="defs"></dl>
+      </div>
+      <p>The similarity is the mean of the five measures. Treat it as one piece of evidence next to palaeographic judgement. It compares instances of the same letter; across different letters it says little. Method, validation and limits are described in the <a href="https://github.com/ADeBona/Compare_Letters_Similarity">repository</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Letter Similarity 2.0 by Alessio De Bona, MIT licence. Runs on <a href="https://pyodide.org">Pyodide</a>, OpenCV and scikit-image.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -93,3 +93,25 @@ def test_cli(tmp_path):
     # Each group holds the samples of exactly one hand.
     assert all(len(v) == 1 for v in groups.values())
     assert (tmp_path / "m" / "matrix.png").exists()
+
+
+def test_web_entry_points():
+    from pathlib import Path
+    from letter_similarity import web
+
+    class JsBuffer:  # stands in for a Pyodide proxy of a Uint8Array
+        def __init__(self, data):
+            self.data = data
+
+        def to_bytes(self):
+            return self.data
+
+    ex = sorted((Path(__file__).resolve().parents[1] / "examples" / "A").glob("*.png"))
+    r = web.compare_pair(JsBuffer(ex[0].read_bytes()), ex[0].stem, ex[1].read_bytes(), ex[1].stem,
+                         roi1=[10.4, 10, 200, 200])
+    assert 0 <= r["similarity"] <= 1 and r["figure"]
+    done = []
+    s = web.compare_set([(f.stem, f.read_bytes()) for f in ex[:6]], clusters=2,
+                        progress=lambda d, t: done.append(d))
+    assert done[-1] == 6 and len(s["groups"]) == 2
+    assert len(s["pairs_csv"].splitlines()) == 1 + 15
